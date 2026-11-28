@@ -32,7 +32,7 @@ The owner chooses every source. Nothing is ranked, recommended, or personalized.
 ## Capabilities and Constraints
 
 - Sections: Tech, News, Spain, Business, Science, Gaming, Culture, Politics, plus `all`.
-- Routes: `/` desk, `/topic/{slug}`, `/source/{slug}`, `/words` keyword cloud, `/summarize` AI summary (password-gated), `/api` and `/api/topic/{slug}` JSON snapshots, `/api/ingest` refresh.
+- Routes: `/` desk, `/topic/{slug}`, `/source/{slug}`, `/words` keyword cloud, `/summarize` AI summary (password-gated), `/api` and `/api/topic/{slug}` JSON snapshots, `/api/feed` chronological home stream (CORS-enabled), `/api/ingest` refresh.
 - Query params: `?limit=5|10|15|25|50`, `?hours=1|3|6|12|24`.
 - Topic routing: multi-topic sources may be routed by a decision model (`DECISION_*`), capped per ingest. Single-topic sources are labeled for free. This is an implementation detail, not a differentiator.
 - Theme: `auto` / `day` / `night`, set by cookie through a form POST, works without client JS.

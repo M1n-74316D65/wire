@@ -83,6 +83,7 @@ Production hostname: **`news.m1n.land`**
 | `/words` | Title keyword cloud |
 | `/summarize` | AI article summary (password-gated) |
 | `/api` | JSON home snapshot |
+| `/api/feed` | Chronological home stream, CORS-enabled |
 | `/api/topic/{slug}` | JSON topic snapshot |
 | `/api/ingest` | Refresh feeds |
 
