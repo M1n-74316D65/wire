@@ -8,7 +8,7 @@ import { TabBar } from "@/components/TabBar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { getSourceHealth, type SourceHealth } from "@/lib/queries";
 import type { Theme } from "@/lib/theme";
-import { formatLastUpdated, nowMs } from "@/lib/time";
+import { formatLastUpdated } from "@/lib/time";
 
 export function PageChrome({
   theme,
@@ -52,11 +52,17 @@ export function PageChrome({
           </div>
           <footer className="desk__rail-foot">
             <p className="desk__pulled">
-              Pulled{" "}
-              <time dateTime={new Date(lastUpdated ?? nowMs()).toISOString()}>
-                {formatLastUpdated(lastUpdated)}
-              </time>
-              .
+              {lastUpdated != null ? (
+                <>
+                  Pulled{" "}
+                  <time dateTime={new Date(lastUpdated).toISOString()}>
+                    {formatLastUpdated(lastUpdated)}
+                  </time>
+                  .
+                </>
+              ) : (
+                "Not pulled yet."
+              )}
             </p>
             <ThemeToggle theme={theme} />
           </footer>
@@ -85,7 +91,8 @@ export function PageChrome({
                 {title ? <h1 className="desk__title">{title}</h1> : null}
                 {showFilters && hasFilters ? (
                   <p className="desk__summary">
-                    {summary ?? `Up to ${limit} headlines from the last ${hours} hours.`}
+                    {summary ??
+                      `Up to ${limit} headlines from the last ${hours} ${hours === 1 ? "hour" : "hours"}.`}
                   </p>
                 ) : null}
               </div>

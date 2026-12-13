@@ -12,9 +12,10 @@ import {
   dayKey,
   type DigestResult,
 } from "@/lib/digest";
+import { lastUpdatedLabel } from "@/lib/queries";
 import { isSummarizeUnlocked } from "@/lib/summarize-auth";
 import { getTheme } from "@/lib/theme";
-import { nowMs, SPAIN_TIME_ZONE } from "@/lib/time";
+import { absoluteTime, nowMs } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -78,7 +79,7 @@ export default async function DigestPage({ searchParams }: Props) {
   return (
     <PageChrome
       theme={theme}
-      lastUpdated={digest?.createdAt ?? null}
+      lastUpdated={lastUpdatedLabel()}
       activeNav="brief"
       showFilters={false}
       title="Daily brief"
@@ -103,25 +104,25 @@ export default async function DigestPage({ searchParams }: Props) {
               <span className="meta meta--wrap">
                 {digest.generated ? "Generated" : "Cached"}
                 {digest.model ? ` · ${digest.model}` : null}
-                {` · ${new Date(digest.createdAt).toLocaleString("es-ES", {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                  timeZone: SPAIN_TIME_ZONE,
-                })}`}
+                {` · ${absoluteTime(digest.createdAt)}`}
               </span>
-              <nav className="brief-card__actions">
-                <a href={`/brief?day=${requestedDay}&run=1&force=1`}>
+              <nav className="brief-card__actions" aria-label="Brief actions">
+                <Link href={`/brief?day=${requestedDay}&run=1&force=1`}>
                   Rewrite
-                </a>
-                <a href={switchHref}>
+                </Link>
+                <Link href={switchHref}>
                   {requestedDay === today ? "Yesterday" : "Today"}
-                </a>
+                </Link>
                 <Link href="/">Desk</Link>
               </nav>
             </footer>
           </article>
         ) : configured ? (
-          <BriefForm day={requestedDay} unlocked={unlocked} />
+          <BriefForm
+            day={requestedDay}
+            unlocked={unlocked}
+            autoUnlock={!sp.error}
+          />
         ) : null}
       </div>
     </PageChrome>

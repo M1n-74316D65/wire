@@ -45,7 +45,12 @@ export default async function SourcePage({ params, searchParams }: Props) {
       hours={hours}
       title={column.source.name}
     >
-      <HeadlineList headlines={column.headlines} now={now} />
+      <HeadlineList
+        headlines={column.headlines}
+        now={now}
+        basePath={`/source/${slug}`}
+        hours={hours}
+      />
     </PageChrome>
   );
 }

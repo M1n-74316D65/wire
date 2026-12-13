@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SOURCES } from "@/lib/sources";
 import type { SourceHealth } from "@/lib/queries";
 
@@ -46,7 +47,7 @@ export function SourceNav({
               {label}
             </span>
           ) : (
-            <a
+            <Link
               key={source.slug}
               href={`/source/${source.slug}`}
               title={
@@ -54,7 +55,7 @@ export function SourceNav({
               }
             >
               {label}
-            </a>
+            </Link>
           );
         })}
       </nav>

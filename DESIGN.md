@@ -8,12 +8,14 @@ colors:
   mist-rule: "#dde3e8"
   deep-lagoon-teal: "#0e6b5c"
   brick-alert: "#b42318"
+  ochre-stale: "#b4870f"
   night-harbor: "#0e1114"
   lamp-ivory: "#e8eef2"
   fog-slate: "#8a98a4"
   deep-mist-rule: "#243038"
   bright-lagoon: "#2dd4bf"
   ember-alert: "#ff7b72"
+  amber-stale: "#e5c04a"
   field-line-day: "#7d8a96"
   field-line-night: "#54656f"
   active-day: "#e7ecef"
@@ -71,7 +73,7 @@ components:
   tag-ai:
     backgroundColor: "transparent"
     textColor: "{colors.slate-muted}"
-    border: "1px solid {colors.mist-rule}"
+    border: "1px solid {colors.field-line-day}"
     typography: "{typography.meta}"
 ---
 
@@ -111,6 +113,7 @@ A two-theme neutral system with a single cool accent. Day is the default; night 
 - **Active Wash** (#e7ecef day, #1a2229 night): the small neutral field behind the current navigation item, filter, or mobile tab. It carries no semantic hue.
 - **Field Line** (#7d8a96 day, #54656f night): the underline that identifies a form field. It is stronger than Mist Rule because a field boundary must reach 3:1 against the page.
 - **Brick Alert** (#b42318): error text and failed source state.
+- **Ochre Stale** (#b4870f): hollow ring indicator for stale source health.
 
 ### Night Theme
 - **Night Harbor** (#0e1114): page background in night theme.
@@ -119,6 +122,7 @@ A two-theme neutral system with a single cool accent. Day is the default; night 
 - **Deep Mist Rule** (#243038): dividers in night theme.
 - **Bright Lagoon** (#2dd4bf): accent in night theme.
 - **Ember Alert** (#ff7b72): error text in night theme.
+- **Amber Stale** (#e5c04a): hollow ring indicator for stale source health in night theme.
 
 Source identity squares and source-health states retain their data colors. They are information, not decoration, and always have text or an accessible state label alongside them.
 
@@ -213,7 +217,7 @@ Each component is text-first. Hover and focus are color changes, not motion.
 - **Selected:** `aria-pressed="true"`, Graphite Ink at weight 650, and an underline. No localStorage or client script replaces the form.
 
 ### AI Brief Control
-- **Style:** a hairline label, not a badge. 1px Mist Rule box, 0 radius, Outfit 0.75rem in Slate Muted, holding a drawn three-rule mark in Deep Lagoon Teal and the word `brief`.
+- **Style:** a hairline label, not a badge. 1px Field Line box, 0 radius, Outfit 0.75rem in Slate Muted, holding a drawn three-rule mark in Deep Lagoon Teal and the word `brief`.
 - **Hover / focus:** the box and word take the accent. No fill, no underline.
 
 ### Empty and Loading States

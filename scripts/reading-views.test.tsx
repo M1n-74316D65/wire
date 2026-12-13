@@ -1,11 +1,16 @@
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { renderToStaticMarkup } from "react-dom/server";
+import { AiLink } from "../src/components/AiLink";
+import { BriefForm } from "../src/components/BriefForm";
 import { FeedList } from "../src/components/FeedList";
 import { Filters } from "../src/components/Filters";
 import { HeadlineList } from "../src/components/HeadlineList";
 import { PageChrome } from "../src/components/PageChrome";
+import { SummarizeForm } from "../src/components/SummarizeForm";
 import { WordCloud } from "../src/components/WordCloud";
+import BriefLoading from "../src/app/brief/loading";
+import SummarizeLoading from "../src/app/summarize/loading";
 import type { Headline } from "../src/lib/queries";
 
 function render(element: React.ReactNode): Document {
@@ -55,7 +60,7 @@ assert.equal(
   "the headline must preserve its external destination",
 );
 assert.equal(
-  feedItems[0]?.querySelector('a[aria-label^="Hacker News discussion"]')?.getAttribute("href"),
+  feedItems[0]?.querySelector('a[aria-label^="HN discussion"]')?.getAttribute("href"),
   headlines[0].hnUrl,
   "the HN discussion link must be preserved",
 );
@@ -65,7 +70,7 @@ assert.equal(
   "the headline time must retain its machine-readable timestamp",
 );
 assert.equal(
-  feedItems[1]?.querySelector('a[aria-label^="Hacker News discussion"]'),
+  feedItems[1]?.querySelector('a[aria-label^="HN discussion"]'),
   null,
   "a story without a discussion must not invent an HN link",
 );
@@ -168,4 +173,120 @@ assert(populatedWords.querySelector(".wordcloud"), "populated words still render
 assert.match(
   populatedWords.querySelector(".wordcloud")?.textContent ?? "",
   /wire/,
+);
+assert.equal(
+  populatedWords.querySelector(".wordcloud__word")?.getAttribute("data-tier"),
+  "high",
+  "highest-frequency word gets the high tier",
+);
+
+// WCAG 2.5.3 Label in Name: AiLink accessible name must contain visible "brief".
+const aiDoc = render(
+  <AiLink url="https://example.com/story" title="Quiet desk" />,
+);
+const aiLink = aiDoc.querySelector("a.tag--ai");
+assert(aiLink, "AiLink renders an anchor");
+const visibleAiText = aiLink.querySelector(".tag__label")?.textContent?.trim() ?? "";
+const ariaAiLabel = aiLink.getAttribute("aria-label") ?? "";
+assert(
+  ariaAiLabel.toLowerCase().includes(visibleAiText.toLowerCase()),
+  `AiLink aria-label ("${ariaAiLabel}") must include visible text ("${visibleAiText}")`,
+);
+
+// FeedList and HeadlineList expose absolute-time tooltips and WCAG 2.5.3 HN labels.
+assert(
+  feedItems[0]?.querySelector("time")?.getAttribute("title"),
+  "feed timestamps must include an absolute time tooltip",
+);
+assert(
+  sourceDocument.querySelector("time")?.getAttribute("title"),
+  "source timestamps must include an absolute time tooltip",
+);
+for (const doc of [feedDocument, sourceDocument]) {
+  const hnTag = doc.querySelector("a.tag");
+  if (hnTag) {
+    const label = hnTag.getAttribute("aria-label") ?? "";
+    const text = hnTag.textContent?.trim() ?? "";
+    assert(
+      label.toLowerCase().includes(text.toLowerCase()),
+      `HN tag aria-label ("${label}") must include visible text ("${text}")`,
+    );
+  }
+}
+
+// Source empty state matches the shared .empty-state structure with a next action.
+const emptySourceDoc = render(
+  <HeadlineList headlines={[]} now={publishedAt} basePath="/source/hn" hours={6} />,
+);
+assert(
+  emptySourceDoc.querySelector(".empty-state .empty-state__title"),
+  "empty source view must use the shared .empty-state pattern",
+);
+assert.equal(
+  emptySourceDoc.querySelector('.empty-state a[href="/source/hn"]')?.textContent,
+  "Widen to 24 hours",
+);
+
+// Brief and Summarize loading states preserve the rail and #content landmark.
+for (const loadingDoc of [render(<BriefLoading />), render(<SummarizeLoading />)]) {
+  assert.equal(loadingDoc.querySelectorAll("main#content").length, 1);
+  assert.equal(loadingDoc.querySelectorAll("aside.desk__rail").length, 1);
+  assert.equal(
+    loadingDoc.querySelector(".brief-page")?.getAttribute("aria-busy"),
+    "true",
+  );
+}
+
+// BriefForm & SummarizeForm: hint precedes input, aria-invalid starts false,
+// action labels are distinct, and idle unlocked state does not claim to be writing.
+const briefFormDoc = render(<BriefForm day="2026-11-22" unlocked={false} />);
+const briefHint = briefFormDoc.querySelector("#brief-password-hint");
+const briefInput = briefFormDoc.querySelector("#brief-password");
+assert(briefHint && briefInput);
+assert.equal(
+  Boolean(briefHint.compareDocumentPosition(briefInput) & 4),
+  true,
+  "BriefForm hint must precede the password input",
+);
+assert.equal(briefInput.getAttribute("aria-invalid"), "false");
+assert.equal(
+  briefFormDoc.querySelector("button[type='submit']")?.textContent,
+  "Write daily brief",
+);
+
+const briefUnlockedDoc = render(<BriefForm day="2026-11-22" unlocked={true} />);
+assert.doesNotMatch(
+  briefUnlockedDoc.body.textContent ?? "",
+  /writing the brief/i,
+  "idle unlocked BriefForm must not claim to be writing",
+);
+
+const summarizeFormDoc = render(
+  <SummarizeForm url="" title="" unlocked={false} />,
+);
+const sumHint = summarizeFormDoc.querySelector("#password-hint");
+const sumInput = summarizeFormDoc.querySelector("#password");
+assert(sumHint && sumInput);
+assert.equal(
+  Boolean(sumHint.compareDocumentPosition(sumInput) & 4),
+  true,
+  "SummarizeForm hint must precede the password input",
+);
+assert.equal(sumInput.getAttribute("aria-invalid"), "false");
+assert.equal(
+  summarizeFormDoc.querySelector("#url")?.getAttribute("aria-invalid"),
+  "false",
+);
+assert.equal(
+  summarizeFormDoc.querySelector("button[type='submit']")?.textContent,
+  "Write summary",
+);
+
+const summarizeUnlockedDoc = render(
+  <SummarizeForm url="" title="" unlocked={true} />,
+);
+assert.doesNotMatch(
+  summarizeUnlockedDoc.body.textContent ?? "",
+  /writing the brief/i,
+  "idle unlocked SummarizeForm must not claim to be writing",
 );

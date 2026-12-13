@@ -20,6 +20,8 @@ export function SummarizeForm({
   const formRef = useRef<HTMLFormElement>(null);
   const autoTried = useRef(false);
   const [pending, setPending] = useState(false);
+  const [urlInvalid, setUrlInvalid] = useState(false);
+  const [passwordInvalid, setPasswordInvalid] = useState(false);
   const fromFeed = Boolean(url);
 
   useEffect(() => {
@@ -48,6 +50,8 @@ export function SummarizeForm({
         const fd = new FormData(e.currentTarget);
         const pw = String(fd.get("password") || "");
         if (pw) localStorage.setItem(SUMMARIZE_PW_KEY, pw);
+        setUrlInvalid(false);
+        setPasswordInvalid(false);
         setPending(true);
       }}
     >
@@ -65,7 +69,27 @@ export function SummarizeForm({
       ) : (
         <>
           <label htmlFor="url">Article URL</label>
-          <input id="url" type="url" name="url" required defaultValue={url} />
+          <input
+            id="url"
+            type="url"
+            name="url"
+            required
+            defaultValue={url}
+            aria-invalid={urlInvalid ? "true" : "false"}
+            aria-describedby={urlInvalid ? "url-error" : undefined}
+            onInvalid={() => setUrlInvalid(true)}
+            onBlur={(e) => setUrlInvalid(!e.currentTarget.validity.valid)}
+            onChange={(e) => {
+              if (urlInvalid && e.currentTarget.validity.valid) {
+                setUrlInvalid(false);
+              }
+            }}
+          />
+          {urlInvalid ? (
+            <p className="field-error" id="url-error" role="status">
+              Enter a full article URL starting with https://.
+            </p>
+          ) : null}
 
           <label htmlFor="title">Title (optional)</label>
           <input id="title" type="text" name="title" defaultValue={title} />
@@ -75,25 +99,44 @@ export function SummarizeForm({
       {!unlocked ? (
         <>
           <label htmlFor="password">Desk password</label>
+          <p className="meta meta--wrap field-hint" id="password-hint">
+            Kept in this browser so the next tap skips the form.
+          </p>
           <input
             id="password"
             type="password"
             name="password"
             required
             autoComplete="current-password"
-            aria-describedby="password-hint"
+            aria-invalid={passwordInvalid ? "true" : "false"}
+            aria-describedby={
+              passwordInvalid
+                ? "password-hint password-error"
+                : "password-hint"
+            }
+            onInvalid={() => setPasswordInvalid(true)}
+            onBlur={(e) => setPasswordInvalid(!e.currentTarget.validity.valid)}
+            onChange={(e) => {
+              if (passwordInvalid && e.currentTarget.validity.valid) {
+                setPasswordInvalid(false);
+              }
+            }}
             autoFocus={fromFeed}
           />
-          <p className="meta meta--wrap" id="password-hint">
-            Kept in this browser so the next tap skips the form.
-          </p>
+          {passwordInvalid ? (
+            <p className="field-error" id="password-error" role="status">
+              Enter the desk password to write this summary.
+            </p>
+          ) : null}
         </>
       ) : (
-        <p className="meta meta--wrap">Unlocked — writing the brief…</p>
+        <p className="meta meta--wrap">
+          {pending ? "Writing summary…" : "Desk unlocked — ready to summarize."}
+        </p>
       )}
 
       <button type="submit" disabled={pending}>
-        {pending ? "Writing…" : "Write the brief"}
+        {pending ? "Writing summary…" : "Write summary"}
       </button>
     </form>
   );

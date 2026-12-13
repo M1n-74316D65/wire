@@ -28,7 +28,7 @@ export default async function HomePage({ searchParams }: Props) {
       hours={hours}
       title="Desk"
     >
-      <FeedList headlines={headlines} now={now} />
+      <FeedList headlines={headlines} now={now} basePath="/" hours={hours} />
     </PageChrome>
   );
 }

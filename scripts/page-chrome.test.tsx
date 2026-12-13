@@ -38,4 +38,39 @@ assert.deepEqual(
   ["auto", "day", "night", "auto", "day", "night"],
 );
 
+// Null lastUpdated must never fabricate the current time.
+const neverPulledDoc = new JSDOM(
+  renderToStaticMarkup(
+    <PageChrome theme="system" lastUpdated={null} health={[]}>
+      <p>Waiting</p>
+    </PageChrome>,
+  ),
+).window.document;
+assert.equal(
+  neverPulledDoc.querySelector(".desk__pulled")?.textContent?.trim(),
+  "Not pulled yet.",
+);
+assert.equal(neverPulledDoc.querySelector(".desk__pulled time"), null);
+
+// Singular hour grammar for 1-hour window.
+const oneHourDoc = new JSDOM(
+  renderToStaticMarkup(
+    <PageChrome
+      theme="system"
+      lastUpdated={0}
+      basePath="/"
+      limit={50}
+      hours={1}
+      title="Desk"
+      health={[]}
+    >
+      <p>Reading plane</p>
+    </PageChrome>,
+  ),
+).window.document;
+assert.equal(
+  oneHourDoc.querySelector(".desk__summary")?.textContent?.trim(),
+  "Up to 50 headlines from the last 1 hour.",
+);
+
 console.log("page-chrome.test.tsx: all assertions passed");

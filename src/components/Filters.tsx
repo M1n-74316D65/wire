@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { HOUR_OPTIONS, LIMIT_OPTIONS } from "@/lib/time";
 
 function buildHref(
@@ -41,9 +42,9 @@ export function Filters({
                   {n}
                 </span>
               ) : (
-                <a key={n} href={buildHref(basePath, current, { limit: n })}>
+                <Link key={n} href={buildHref(basePath, current, { limit: n })}>
                   {n}
-                </a>
+                </Link>
               ),
             )}
           </div>
@@ -64,9 +65,9 @@ export function Filters({
                 {n}h
               </span>
             ) : (
-              <a key={n} href={buildHref(basePath, current, { hours: n })}>
+              <Link key={n} href={buildHref(basePath, current, { hours: n })}>
                 {n}h
-              </a>
+              </Link>
             ),
           )}
         </div>

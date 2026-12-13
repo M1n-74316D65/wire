@@ -10,7 +10,7 @@ import { lastUpdatedLabel } from "@/lib/queries";
 import { getCachedSummary, summarizeUrl } from "@/lib/summarize";
 import { isSummarizeUnlocked } from "@/lib/summarize-auth";
 import { getTheme } from "@/lib/theme";
-import { SPAIN_TIME_ZONE } from "@/lib/time";
+import { absoluteTime } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -59,7 +59,10 @@ export default async function SummarizePage({ searchParams }: Props) {
         model = row.model;
         createdAt = row.created_at;
       } catch (err) {
-        runError = readerMessage(err, "The brief could not be written. Try again.");
+        runError = readerMessage(
+          err,
+          "The summary could not be written. Try again.",
+        );
       }
     }
   }
@@ -101,16 +104,10 @@ export default async function SummarizePage({ searchParams }: Props) {
             <footer className="brief-card__foot">
               <span className="meta meta--wrap">
                 {model ? model : null}
-                {createdAt
-                  ? ` · ${new Date(createdAt).toLocaleString("es-ES", {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                      timeZone: SPAIN_TIME_ZONE,
-                    })}`
-                  : null}
+                {createdAt ? ` · ${absoluteTime(createdAt)}` : null}
               </span>
-              <nav className="brief-card__actions">
-                <a href={regenerateHref}>Rewrite</a>
+              <nav className="brief-card__actions" aria-label="Summary actions">
+                <Link href={regenerateHref}>Rewrite</Link>
                 <Link href="/">Desk</Link>
               </nav>
             </footer>

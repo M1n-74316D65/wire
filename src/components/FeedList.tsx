@@ -1,23 +1,39 @@
+import Link from "next/link";
 import { AiLink } from "@/components/AiLink";
 import { summarizeConfigured } from "@/lib/env";
 import type { Headline } from "@/lib/queries";
 import { getSource, sourceColor } from "@/lib/sources";
-import { relativeTime } from "@/lib/time";
+import { absoluteTime, relativeTime } from "@/lib/time";
 
 export function FeedList({
   headlines,
   now,
+  basePath,
+  hours,
 }: {
   headlines: Headline[];
   now: number;
+  basePath?: string;
+  hours?: number;
 }) {
   const aiEnabled = summarizeConfigured();
 
   if (headlines.length === 0) {
+    const canWiden = Boolean(basePath && hours != null && hours < 24);
+    const showEverything = !canWiden && basePath !== "/topic/all";
     return (
       <div className="empty-state">
         <p className="empty-state__title">Nothing in this window.</p>
         <p>Choose a section or source to keep reading.</p>
+        {canWiden && basePath ? (
+          <p className="empty-state__actions">
+            <Link href={basePath}>Widen to 24 hours</Link>
+          </p>
+        ) : showEverything ? (
+          <p className="empty-state__actions">
+            <Link href="/topic/all">Browse Everything</Link>
+          </p>
+        ) : null}
       </div>
     );
   }
@@ -29,14 +45,14 @@ export function FeedList({
         return (
           <li key={`${h.sourceSlug}:${h.url}`} className="feed__item">
             {source ? (
-              <a
+              <Link
                 className="feed__source"
                 href={`/source/${source.slug}`}
                 style={{ ["--source-color" as string]: sourceColor(source.slug) }}
               >
                 <span className="feed__source-dot" aria-hidden="true" />
                 <span className="feed__source-name">{source.name}</span>
-              </a>
+              </Link>
             ) : (
               <span
                 className="feed__source"
@@ -56,7 +72,10 @@ export function FeedList({
               {h.title}
             </a>
             <span className="feed__meta">
-              <time dateTime={new Date(h.publishedAt).toISOString()}>
+              <time
+                dateTime={new Date(h.publishedAt).toISOString()}
+                title={absoluteTime(h.publishedAt)}
+              >
                 {relativeTime(h.publishedAt, now)}
               </time>
               {h.hnUrl ? (
@@ -64,7 +83,7 @@ export function FeedList({
                   className="tag"
                   href={h.hnUrl}
                   rel="noopener noreferrer"
-                  aria-label={`Hacker News discussion: ${h.title}`}
+                  aria-label={`HN discussion: ${h.title}`}
                 >
                   hn
                 </a>

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 type WordFrequency = { word: string; count: number };
 
 export function WordCloud({
@@ -16,6 +18,13 @@ export function WordCloud({
             ? "Choose a section or source to keep reading."
             : "Try a wider window."}
         </p>
+        <p className="empty-state__actions">
+          {hours < 24 ? (
+            <Link href="/words">Widen to 24 hours</Link>
+          ) : (
+            <Link href="/topic/all">Browse Everything</Link>
+          )}
+        </p>
       </div>
     );
   }
@@ -24,10 +33,19 @@ export function WordCloud({
   return (
     <div className="wordcloud">
       {words.map(({ word, count }) => {
-        const size = 0.95 + (count / max) * 1.85;
+        const ratio = count / max;
+        const size = 0.95 + ratio * 1.85;
+        const tier = ratio >= 0.45 ? "high" : ratio >= 0.2 ? "mid" : "low";
         return (
-          <span key={word} style={{ fontSize: `${size}rem` }} title={`${count}`}>
+          <span
+            key={word}
+            className="wordcloud__word"
+            data-tier={tier}
+            style={{ fontSize: `${size}rem` }}
+            title={`${word}: ${count} ${count === 1 ? "headline" : "headlines"}`}
+          >
             {word}
+            <span className="visually-hidden"> ({count})</span>
           </span>
         );
       })}

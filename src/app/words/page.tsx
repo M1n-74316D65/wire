@@ -32,11 +32,8 @@ export default async function WordsPage({ searchParams }: Props) {
       hours={hours}
       showLimit={false}
       title="Words"
-      summary="Word size follows frequency in headline titles."
+      summary={`Word size follows title frequency over the last ${hours} ${hours === 1 ? "hour" : "hours"}.`}
     >
-      <p className="lede">
-        Most common tokens in titles from the last {hours}h.
-      </p>
       <WordCloud words={words} hours={hours} />
     </PageChrome>
   );

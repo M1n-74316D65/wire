@@ -55,7 +55,12 @@ export default async function TopicPage({ params, searchParams }: Props) {
       hours={hours}
       title={title}
     >
-      <FeedList headlines={headlines} now={now} />
+      <FeedList
+        headlines={headlines}
+        now={now}
+        basePath={`/topic/${slug}`}
+        hours={hours}
+      />
     </PageChrome>
   );
 }

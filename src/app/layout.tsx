@@ -35,17 +35,29 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-  interactiveWidget: "resizes-content",
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f7f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1114" },
-  ],
-};
+export async function generateViewport(): Promise<Viewport> {
+  const theme = await getTheme();
+  const colorScheme =
+    theme === "light" ? "light" : theme === "dark" ? "dark" : "light dark";
+  const themeColor =
+    theme === "light"
+      ? "#f5f7f8"
+      : theme === "dark"
+        ? "#0e1114"
+        : [
+            { media: "(prefers-color-scheme: light)", color: "#f5f7f8" },
+            { media: "(prefers-color-scheme: dark)", color: "#0e1114" },
+          ];
+
+  return {
+    width: "device-width",
+    initialScale: 1,
+    viewportFit: "cover",
+    interactiveWidget: "resizes-content",
+    colorScheme,
+    themeColor,
+  };
+}
 
 export default async function RootLayout({
   children,

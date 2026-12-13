@@ -15,7 +15,7 @@ export function AiLink({ url, title }: { url: string; title: string }) {
     <a
       className="tag tag--ai"
       href={summarizeHref(url, title, true)}
-      aria-label={`Summarize: ${title}`}
+      aria-label={`Brief: ${title}`}
       onClick={(e) => {
         const pw = localStorage.getItem(SUMMARIZE_PW_KEY);
         if (!pw) return;
@@ -45,11 +45,11 @@ export function AiLink({ url, title }: { url: string; title: string }) {
         focusable="false"
       >
         <path
-          d="M2.75 1.75h4.5l2 2v6.5h-6.5z"
+          d="M1.75 3h8.5M1.75 6h8.5M1.75 9h5.5"
           stroke="currentColor"
-          strokeWidth="1.2"
+          strokeWidth="1.25"
+          strokeLinecap="square"
         />
-        <path d="M7.25 1.75v2h2" stroke="currentColor" strokeWidth="1.2" />
       </svg>
       <span className="tag__label">brief</span>
     </a>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { TOPICS } from "@/lib/sources";
 
 type Item = { href: string; label: string; key: string; count?: number };
@@ -22,10 +23,10 @@ function Row({
     );
   }
   return (
-    <a href={item.href}>
+    <Link href={item.href}>
       <span className="topic-nav__label">{item.label}</span>
       {count}
-    </a>
+    </Link>
   );
 }
 
