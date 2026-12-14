@@ -1,22 +1,36 @@
-/** Render a plain-text brief (paragraphs + "- " bullets) as structured HTML. */
+/** Render a plain-text brief (lead paragraph, "- " bullets, optional closer) as structured HTML. */
 export function SummaryBody({ text }: { text: string }) {
   const blocks = splitBlocks(text);
+  const firstListIndex = blocks.findIndex((b) => b.type === "list");
 
   return (
     <div className="brief">
-      {blocks.map((block, i) =>
-        block.type === "list" ? (
-          <ul key={i} className="brief__list">
-            {block.items.map((item, j) => (
-              <li key={j}>{item}</li>
-            ))}
-          </ul>
-        ) : (
-          <p key={i} className="brief__p">
+      {blocks.map((block, i) => {
+        if (block.type === "list") {
+          return (
+            <ul key={i} className="brief__list">
+              {block.items.map((item, j) => (
+                <li key={j}>{item}</li>
+              ))}
+            </ul>
+          );
+        }
+
+        const isLead = i === 0 && blocks.length > 1;
+        const isCloser =
+          firstListIndex !== -1 && i > firstListIndex && i === blocks.length - 1;
+        const className = isLead
+          ? "brief__p brief__lead"
+          : isCloser
+            ? "brief__p brief__closer"
+            : "brief__p";
+
+        return (
+          <p key={i} className={className}>
             {block.text}
           </p>
-        ),
-      )}
+        );
+      })}
     </div>
   );
 }

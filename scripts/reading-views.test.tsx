@@ -3,11 +3,13 @@ import { JSDOM } from "jsdom";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AiLink } from "../src/components/AiLink";
 import { BriefForm } from "../src/components/BriefForm";
+import { CopySummaryButton } from "../src/components/CopySummaryButton";
 import { FeedList } from "../src/components/FeedList";
 import { Filters } from "../src/components/Filters";
 import { HeadlineList } from "../src/components/HeadlineList";
 import { PageChrome } from "../src/components/PageChrome";
 import { SummarizeForm } from "../src/components/SummarizeForm";
+import { SummaryBody } from "../src/components/SummaryBody";
 import { WordCloud } from "../src/components/WordCloud";
 import BriefLoading from "../src/app/brief/loading";
 import SummarizeLoading from "../src/app/summarize/loading";
@@ -290,3 +292,74 @@ assert.doesNotMatch(
   /writing the brief/i,
   "idle unlocked SummarizeForm must not claim to be writing",
 );
+assert.equal(
+  summarizeFormDoc.querySelector("#url")?.getAttribute("aria-describedby"),
+  null,
+  "SummarizeForm must not wire aria-describedby to an error before invalidation",
+);
+assert(
+  summarizeFormDoc.querySelector('[aria-live="polite"]'),
+  "SummarizeForm must keep a persistent polite live region for validation messages",
+);
+
+const fromFeedFormDoc = render(
+  <SummarizeForm
+    url="https://www.theguardian.com/story"
+    title="A quiet wire story"
+    unlocked={false}
+    sourceName="The Guardian"
+    sourceSlug="guardian"
+    publishedAt={publishedAt}
+  />,
+);
+assert.equal(
+  fromFeedFormDoc.querySelector('.brief-context a[href="/source/guardian"]')?.textContent,
+  "The Guardian",
+  "from-feed SummarizeForm must link back to the known source",
+);
+assert.equal(
+  fromFeedFormDoc.querySelector('.brief-context a[href="/summarize"]')?.textContent,
+  "Different URL",
+  "from-feed SummarizeForm must let the reader switch to a different URL",
+);
+assert.equal(
+  fromFeedFormDoc.querySelector(".brief-context time")?.getAttribute("datetime"),
+  "2026-11-22T10:00:00.000Z",
+);
+
+// SummaryBody structures lead paragraph, bullet points, and closing takeaway.
+const summaryBodyDoc = render(
+  <SummaryBody
+    text={[
+      "Lead paragraph summarizing the story.",
+      "",
+      "- First concrete fact from the article.",
+      "- Second concrete fact from the article.",
+      "",
+      "Closing line on what remains unresolved.",
+    ].join("\n")}
+  />,
+);
+assert.equal(
+  summaryBodyDoc.querySelector(".brief__lead")?.textContent,
+  "Lead paragraph summarizing the story.",
+);
+assert.equal(summaryBodyDoc.querySelectorAll(".brief__list li").length, 2);
+assert.equal(
+  summaryBodyDoc.querySelector(".brief__closer")?.textContent,
+  "Closing line on what remains unresolved.",
+);
+
+// CopySummaryButton provides a clear button label and polite live status.
+const copyDoc = render(
+  <CopySummaryButton
+    title="Story"
+    url="https://example.com/story"
+    text="Summary body"
+  />,
+);
+assert.equal(
+  copyDoc.querySelector('button[type="button"].brief-card__copy')?.textContent,
+  "Copy brief",
+);
+assert(copyDoc.querySelector('[aria-live="polite"]'));

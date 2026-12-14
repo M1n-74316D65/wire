@@ -195,6 +195,22 @@ export function getSourceColumn(
   };
 }
 
+/** Look up a single headline by URL so reading views can show source context. */
+export function getHeadlineByUrl(url: string): Headline | null {
+  if (!url) return null;
+  return safe(null, () => {
+    const row = getDb()
+      .prepare(
+        `SELECT * FROM headlines
+         WHERE url = ?
+         ORDER BY published_at DESC
+         LIMIT 1`,
+      )
+      .get(url) as HeadlineRow | undefined;
+    return row ? mapRow(row) : null;
+  });
+}
+
 export function wordFrequencies(hours: number, top = 80): { word: string; count: number }[] {
   return safe([], () => wordFrequenciesRows(hours, top));
 }
